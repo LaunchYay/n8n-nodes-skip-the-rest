@@ -1,0 +1,187 @@
+import { NodeConnectionTypes, type INodeType, type INodeTypeDescription } from 'n8n-workflow';
+
+export class SkipTheRest implements INodeType {
+	description: INodeTypeDescription = {
+		displayName: 'Skip The Rest',
+		name: 'skipTheRest',
+		icon: { light: 'file:skipTheRest.svg', dark: 'file:skipTheRest.dark.svg' },
+		group: ['input'],
+		version: 1,
+		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
+		description: 'Look up what online software costs for a team, and find or compare tools',
+		defaults: { name: 'Skip The Rest' },
+		usableAsTool: true,
+		inputs: [NodeConnectionTypes.Main],
+		outputs: [NodeConnectionTypes.Main],
+		requestDefaults: {
+			baseURL: 'https://skiptherest.com/api',
+			headers: { Accept: 'application/json' },
+		},
+		properties: [
+			{
+				displayName: 'Resource',
+				name: 'resource',
+				type: 'options',
+				noDataExpression: true,
+				options: [
+					{ name: 'Price Change', value: 'priceChange' },
+					{ name: 'Tool', value: 'tool' },
+				],
+				default: 'tool',
+			},
+			{
+				displayName: 'Operation',
+				name: 'operation',
+				type: 'options',
+				noDataExpression: true,
+				displayOptions: { show: { resource: ['tool'] } },
+				options: [
+					{
+						name: 'Compare',
+						value: 'compare',
+						description: 'Set two to four tools beside each other for your team',
+						action: 'Compare tools',
+						routing: { request: { method: 'GET', url: '/compare' } },
+					},
+					{
+						name: 'Find',
+						value: 'find',
+						description: 'Find tools that fit the work, the team and the budget',
+						action: 'Find tools',
+						routing: { request: { method: 'GET', url: '/find' } },
+					},
+					{
+						name: 'Get',
+						value: 'get',
+						description: 'Get the plans, limits and terms of one tool',
+						action: 'Get a tool',
+						routing: { request: { method: 'GET', url: '/tool' } },
+					},
+					{
+						name: 'Get Cost',
+						value: 'getCost',
+						description: 'Get what a tool costs for your number of people',
+						action: 'Get the cost of a tool',
+						routing: { request: { method: 'GET', url: '/cost' } },
+					},
+				],
+				default: 'getCost',
+			},
+			{
+				displayName: 'Operation',
+				name: 'operation',
+				type: 'options',
+				noDataExpression: true,
+				displayOptions: { show: { resource: ['priceChange'] } },
+				options: [
+					{
+						name: 'Get Many',
+						value: 'getAll',
+						description: 'Get many price changes since a day',
+						action: 'Get many price changes',
+						routing: {
+							request: { method: 'GET', url: '/changed' },
+							output: {
+								postReceive: [{ type: 'rootProperty', properties: { property: 'changes' } }],
+							},
+						},
+					},
+				],
+				default: 'getAll',
+			},
+			{
+				displayName: 'Tool',
+				name: 'tool',
+				type: 'string',
+				required: true,
+				default: '',
+				placeholder: 'e.g. Calendly',
+				description: 'The name that people know, or the address of its site',
+				displayOptions: { show: { resource: ['tool'], operation: ['get', 'getCost'] } },
+				routing: { send: { type: 'query', property: 'tool' } },
+			},
+			{
+				displayName: 'Tools',
+				name: 'tools',
+				type: 'string',
+				required: true,
+				default: '',
+				placeholder: 'e.g. calendly, cal-com',
+				description: 'Two to four tools, separated by commas',
+				displayOptions: { show: { resource: ['tool'], operation: ['compare'] } },
+				routing: {
+					send: {
+						type: 'query',
+						property: 'tools',
+						value: '={{ $value.split(",").map((t) => t.trim()).filter((t) => t).join(",") }}',
+					},
+				},
+			},
+			{
+				displayName: 'What You Need',
+				name: 'words',
+				type: 'string',
+				required: true,
+				default: '',
+				placeholder: 'e.g. invoices for six people under $50 a month',
+				description: 'The work, in your own words',
+				displayOptions: { show: { resource: ['tool'], operation: ['find'] } },
+				routing: { send: { type: 'query', property: 'words' } },
+			},
+			{
+				displayName: 'People',
+				name: 'people',
+				type: 'number',
+				typeOptions: { minValue: 1 },
+				default: 5,
+				description: 'How many people use it',
+				displayOptions: {
+					show: { resource: ['tool'], operation: ['compare', 'find', 'getCost'] },
+				},
+				routing: { send: { type: 'query', property: 'people' } },
+			},
+			{
+				displayName: 'Pay By the Year',
+				name: 'payByYear',
+				type: 'boolean',
+				default: false,
+				description: 'Whether to count with the price for a year at once instead of by the month',
+				displayOptions: {
+					show: { resource: ['tool'], operation: ['compare', 'find', 'getCost'] },
+				},
+				routing: {
+					send: {
+						type: 'query',
+						property: 'pay',
+						value: '={{ $value ? "year" : undefined }}',
+					},
+				},
+			},
+			{
+				displayName: 'Since',
+				name: 'since',
+				type: 'dateTime',
+				default: '',
+				description: 'From which day on. Without it, the last 30 days.',
+				displayOptions: { show: { resource: ['priceChange'], operation: ['getAll'] } },
+				routing: {
+					send: {
+						type: 'query',
+						property: 'since',
+						value: '={{ $value ? $value.toString().slice(0, 10) : undefined }}',
+					},
+				},
+			},
+			{
+				displayName: 'Tool',
+				name: 'onlyTool',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. Calendly',
+				description: 'Only the changes of one tool. Empty means every tool.',
+				displayOptions: { show: { resource: ['priceChange'], operation: ['getAll'] } },
+				routing: { send: { type: 'query', property: 'tool', value: '={{ $value || undefined }}' } },
+			},
+		],
+	};
+}
