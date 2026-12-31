@@ -1,0 +1,50 @@
+{
+	"name": "n8n-nodes-skip-the-rest",
+	"version": "0.1.0",
+	"description": "n8n node for Skip The Rest: what online software costs for your number of people, with the maker's page behind each price",
+	"license": "MIT",
+	"homepage": "https://skiptherest.com/api",
+	"keywords": [
+		"n8n-community-node-package",
+		"software pricing",
+		"saas",
+		"software comparison"
+	],
+	"author": {
+		"name": "Skip The Rest",
+		"email": "directory@skiptherest.com"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/LaunchYay/n8n-nodes-skip-the-rest.git"
+	},
+	"scripts": {
+		"build": "n8n-node build",
+		"dev": "n8n-node dev",
+		"lint": "n8n-node lint",
+		"lint:fix": "n8n-node lint --fix",
+		"release": "n8n-node release",
+		"prepublishOnly": "n8n-node prerelease"
+	},
+	"files": [
+		"dist"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [],
+		"nodes": [
+			"dist/nodes/SkipTheRest/SkipTheRest.node.js"
+		]
+	},
+	"devDependencies": {
+		"@n8n/node-cli": "*",
+		"eslint": "9.39.4",
+		"prettier": "3.8.3",
+		"release-it": "21.2.0",
+		"typescript": "5.9.3"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	}
+}
