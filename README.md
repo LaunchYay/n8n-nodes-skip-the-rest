@@ -27,7 +27,7 @@ In n8n: **Settings**, **Community nodes**, **Install**, then `n8n-nodes-skip-the
 
 **Tell me when a price changes.** A schedule, every Monday. Then **Price Change: Get Many** with Since at `{{ $now.minus({ days: 7 }).toISO() }}`, then a message to your team.
 
-A tool that isn't there gives an error that says so. Set **On Error** to **Continue** when your list may hold one.
+A tool that isn't there gives an error (status 404). Set **On Error** to **Continue** when your list may hold one.
 
 ## What it sends
 
